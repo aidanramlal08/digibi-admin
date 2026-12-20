@@ -17,6 +17,8 @@ import CostsPage from "./pages/CostsPage.jsx";
 import EmailsPage from "./pages/EmailsPage.jsx";
 import TasksPage from "./pages/TasksPage.jsx";
 import SystemHealthPage from "./pages/SystemHealthPage.jsx";
+import CrmContactsPage from "./pages/CrmContactsPage.jsx";
+import CrmApprovalsPage from "./pages/CrmApprovalsPage.jsx";
 
 const PAGE_COMPONENTS = {
   "/overview": OverviewPage,
@@ -34,6 +36,8 @@ const PAGE_COMPONENTS = {
   "/emails": EmailsPage,
   "/tasks": TasksPage,
   "/system": SystemHealthPage,
+  "/crm/contacts": CrmContactsPage,
+  "/crm/approvals": CrmApprovalsPage,
 };
 
 // Shows the actual server error from /api/admin?action=overview and maps the
