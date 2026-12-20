@@ -35,9 +35,19 @@ export async function classifyAndAct(db: Db, mail: HostingerMail | undefined, me
 }
 
 /** Classifies stored messages that have no label yet, oldest first (backfill, or retries). */
-export async function classifyBacklog(db: Db, mail: HostingerMail | undefined, limit = 50) {
+export async function classifyBacklog(db: Db, mail: HostingerMail | undefined, limit = 50, deadline?: number) {
   const { rows } = await db.query<{ id: string }>(
     `select id from email_messages where classified_at is null order by sent_at asc nulls first limit $1`, [limit]);
-  for (const r of rows) await classifyAndAct(db, mail, r.id);
-  return rows.length;
+  let n = 0;
+  for (const r of rows) {
+    if (deadline && Date.now() > deadline) break;
+    await classifyAndAct(db, mail, r.id);
+    n++;
+  }
+  return n;
+}
+
+export async function backlogCount(db: Db) {
+  const r = await db.query<{ n: number }>(`select count(*)::int n from email_messages where classified_at is null`);
+  return r.rows[0]!.n;
 }

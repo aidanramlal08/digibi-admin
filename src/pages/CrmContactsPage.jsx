@@ -61,6 +61,33 @@ function MessageView({ id, onClose }) {
   );
 }
 
+// Pulls and labels mail in ~45s rounds until everything, history included, is in.
+function SyncButton({ onDone }) {
+  const [state, setState] = useState(null);
+  const run = async () => {
+    let stored = 0, classified = 0;
+    setState({ running: true, stored, classified });
+    for (let round = 0; round < 200; round++) {
+      const r = await crm("sync");
+      if (!r.ok) { setState({ error: r.data.error || `HTTP ${r.status}` }); return; }
+      stored += r.data.stored; classified += r.data.classified;
+      setState({ running: !r.data.done, stored, classified, unlabelled: r.data.unlabelled });
+      onDone();
+      if (r.data.done || (r.data.stored === 0 && r.data.classified === 0)) break;
+    }
+    setState((s) => ({ ...s, running: false }));
+  };
+  return (
+    <div style={{ display: "flex", gap: 10, alignItems: "center", marginBottom: 14 }}>
+      <Button disabled={state?.running} onClick={run}>{state?.running ? "Syncing…" : "Sync mailbox"}</Button>
+      {state?.error ? <span style={{ fontSize: 12.5, color: C.danger }}>{state.error}</span>
+        : state ? <span style={{ fontSize: 12.5, color: C.inkDim }}>
+            {state.stored} new emails stored, {state.classified} labelled{state.unlabelled ? `, ${state.unlabelled} still to label` : ""}
+          </span> : null}
+    </div>
+  );
+}
+
 export default function CrmContactsPage() {
   const [q, setQ] = useState("");
   const [list, setList] = useState(null);
@@ -84,6 +111,7 @@ export default function CrmContactsPage() {
       <Eyebrow>CRM</Eyebrow>
       <PageTitle>Contacts</PageTitle>
       <PageDek>Everyone you deal with, with every email to and from them.</PageDek>
+      <SyncButton onDone={() => load()} />
       <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, email or company"
         style={{ width: "100%", maxWidth: 360, padding: "8px 12px", borderRadius: 8, border: `1px solid ${C.lineStrong}`, fontFamily: C.body, marginBottom: 14 }} />
       {list === null ? <Spinner /> : list.error ? <Notice kind="error">CRM not reachable: {list.error}</Notice> : (

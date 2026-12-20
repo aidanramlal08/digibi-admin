@@ -16,5 +16,5 @@ function authorised(req: Req) {
 export default async function handler(req: Req, res: Res) {
   if (req.method !== "POST") { res.status(405).json({ ok: false }); return; }
   if (!authorised(req)) { res.status(401).json({ ok: false }); return; }
-  await guarded(res, async () => ({ results: await runSync(await getDb(), getMail(), getStore(), { maxMessages: 25 }) }));
+  await guarded(res, async () => ({ results: await runSync(await getDb(), getMail(), getStore(), { maxMessages: 12, deadline: Date.now() + 40_000 }) }));
 }

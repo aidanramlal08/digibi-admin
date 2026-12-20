@@ -32,6 +32,7 @@ export class HostingerMail {
     private baseUrl = process.env.HOSTINGER_MAIL_BASE_URL ?? "https://api.mail.hostinger.com",
     private fetchImpl: FetchLike = fetch,
     private maxRetries = 5,
+    private timeoutMs = Number(process.env.HOSTINGER_MAIL_TIMEOUT_MS ?? 20_000),
   ) {
     if (!token) throw new Error("HOSTINGER_MAIL_TOKEN is not set");
   }
@@ -40,15 +41,23 @@ export class HostingerMail {
     const url = new URL(this.baseUrl + path);
     for (const [k, v] of Object.entries(opts.query ?? {})) if (v !== undefined) url.searchParams.set(k, String(v));
     for (let attempt = 0; ; attempt++) {
-      const res = await this.fetchImpl(url, {
+      let res: Response;
+      try {
+        res = await this.fetchImpl(url, {
         method,
+        signal: AbortSignal.timeout(this.timeoutMs),
         headers: {
           authorization: `Bearer ${this.token}`,
           accept: opts.accept ?? "application/json",
           ...(opts.body !== undefined ? { "content-type": "application/json" } : {}),
         },
         body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
-      });
+        });
+      } catch (e) {
+        // Network error or our own timeout: retry with backoff, then give up.
+        if (attempt < this.maxRetries) { await new Promise((r) => setTimeout(r, Math.min(30_000, 1000 * 2 ** attempt))); continue; }
+        throw e;
+      }
       // 429: back off (repeated violations can block the IP), 502/504: upstream IMAP hiccup.
       if ((res.status === 429 || res.status === 502 || res.status === 504) && attempt < this.maxRetries) {
         const retryAfter = Number(res.headers.get("retry-after"));

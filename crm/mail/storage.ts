@@ -27,7 +27,21 @@ export class SupabaseStore implements BlobStore {
     private bucket = process.env.MAIL_BUCKET ?? "mail",
   ) { if (!url || !key) throw new Error("SUPABASE_URL / SUPABASE_SERVICE_KEY not set"); }
   private obj(key: string) { return `${this.url}/storage/v1/object/${this.bucket}/${key.split("/").map(encodeURIComponent).join("/")}`; }
+  private bucketReady = false;
+  /** Creates the private bucket on first use, so there is no manual setup step. */
+  private async ensureBucket() {
+    if (this.bucketReady) return;
+    const res = await fetch(`${this.url}/storage/v1/bucket`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${this.key}`, "content-type": "application/json" },
+      body: JSON.stringify({ id: this.bucket, name: this.bucket, public: false }),
+    });
+    // 200 = created; 400/409 = already exists.
+    if (!res.ok && ![400, 409].includes(res.status)) throw new Error(`storage bucket: ${res.status} ${await res.text()}`);
+    this.bucketReady = true;
+  }
   async put(key: string, body: Buffer, contentType: string) {
+    await this.ensureBucket();
     const res = await fetch(this.obj(key), {
       method: "POST",
       headers: { authorization: `Bearer ${this.key}`, "content-type": contentType, "x-upsert": "true" },

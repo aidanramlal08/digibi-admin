@@ -36,13 +36,19 @@ deal backwards, or overwrite a field that already has a value. Override per tool
 | `HOSTINGER_WEBHOOK_SECRET` | Printed once by `npm run crm webhook <url>` |
 | `ANTHROPIC_API_KEY` | For the classifier |
 | `CLASSIFIER_MODEL` | Optional. Default `claude-opus-5-5`; `claude-haiku-5-5` is far cheaper for a big backfill |
-| `SUPABASE_URL`, `SUPABASE_SERVICE_KEY` | Raw .eml + attachment storage (private bucket `mail`). Without them, files go to `.data/blobs` |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_KEY` | Raw .eml + attachment storage (private bucket `mail`, created on first use). Without them, files go to `.data/blobs` |
 | `OWN_ADDRESSES` | Optional. Other addresses that are "you", comma-separated |
 | `INCLUDE_FOLDERS` | Optional. Only these folders (default: all except Junk, Trash, Drafts) |
 | `FOLLOWUP_DAYS` / `FOLLOWUP_MAX_AGE_DAYS` | Default 7 / 30 |
 | `CRON_SECRET`, `ADMIN_JWT_SECRET` | Already used by the console |
 
 ## First run
+
+From the console: run `crm/db/migrations/001_init.sql` once in the Supabase SQL editor, then open
+**CRM → Contacts** and press **Sync mailbox**. It works in ~45-second rounds until the whole
+history is stored and labelled.
+
+Or from a terminal:
 
 ```bash
 npm install

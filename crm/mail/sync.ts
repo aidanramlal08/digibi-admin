@@ -28,8 +28,10 @@ export async function registerMailboxes(db: Db, api: HostingerMail): Promise<Mai
 export interface SyncOptions {
   /** YYYY-MM-DD. Only messages on/after this date (used for the first 30-day slice). */
   since?: string;
-  /** Stop after this many new messages (keeps serverless runs inside their time limit). */
+  /** Stop after this many new messages. */
   maxMessages?: number;
+  /** Stop starting new messages after this time (ms since epoch), to fit a serverless time limit. */
+  deadline?: number;
   /** Called for each newly stored message, e.g. to classify it. */
   onMessage?: (r: IngestResult) => Promise<void>;
   log?: (msg: string) => void;
@@ -67,6 +69,7 @@ export async function syncMailbox(db: Db, api: HostingerMail, store: BlobStore, 
         { uid: `${startUid}:*`, ...(opts.since ? { since: opts.since } : {}) }, page, 100, "uid");
       const batch = res.data.filter((m) => m.uid > lastUid).sort((a, b) => a.uid - b.uid);
       for (const m of batch) {
+        if (opts.deadline && Date.now() > opts.deadline) budget = 0;
         if (budget <= 0) break;
         try {
           const raw = await api.getMessageSource(mailbox.hostinger_resource_id, f.path, m.uid);

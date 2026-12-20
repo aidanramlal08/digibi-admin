@@ -31,6 +31,13 @@ export async function actOnEmail(ctx: ActionCtx, messageId: string, c: Classific
   await propose(ctx, { agent: "classifier", tool: "label_thread", params: { thread_id: m.thread_id, labels: [c.category] },
     reason: c.summary, ...src });
 
+  // The newest message decides who owes a reply: cold pitches and spam don't need one.
+  const NO_REPLY = new Set(["spam", "newsletter_or_marketing", "notification_or_automated"]);
+  await db.query(
+    `update email_threads set awaiting_reply_from = $2
+      where id = $1 and not exists (select 1 from email_messages x where x.thread_id = $1 and x.sent_at > $3)`,
+    [m.thread_id, NO_REPLY.has(c.category) ? "nobody" : c.needs_reply_from, m.sent_at]);
+
   if (!CRM_WORTHY.has(c.category)) return done;
 
   // Two-way = you have written to this thread and they have written to it.
