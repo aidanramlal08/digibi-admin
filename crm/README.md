@@ -34,7 +34,7 @@ deal backwards, or overwrite a field that already has a value. Override per tool
 | `DATABASE_URL` | Postgres connection string (Supabase: the pooler URL, port 6543) |
 | `HOSTINGER_MAIL_TOKEN` | Hostinger Mail API token scoped to hello@digi-bi.com |
 | `HOSTINGER_WEBHOOK_SECRET` | Printed once by `npm run crm webhook <url>` |
-| `ANTHROPIC_API_KEY` | For the classifier |
+| `ANTHROPIC_API_KEY` | Optional. Without it, on Vercel the classifier goes through Vercel AI Gateway using the function's OIDC token (or `AI_GATEWAY_API_KEY`) |
 | `CLASSIFIER_MODEL` | Optional. Default `claude-opus-5-5`; `claude-haiku-5-5` is far cheaper for a big backfill |
 | `SUPABASE_URL`, `SUPABASE_SERVICE_KEY` | Raw .eml + attachment storage (private bucket `mail`, created on first use). Without them, files go to `.data/blobs` |
 | `OWN_ADDRESSES` | Optional. Other addresses that are "you", comma-separated |

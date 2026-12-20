@@ -4,6 +4,7 @@
 // until `done`, which is how the full history backfill runs without a terminal.
 import { getDb, getMail, getStore, guarded, isAdmin, isCron, type Req, type Res } from "./shared.js";
 import { backlogCount, classifyBacklog, runSync } from "../pipeline.js";
+import { classifierRoute } from "../agents/classify.js";
 
 const BUDGET_MS = 45_000;
 
@@ -15,9 +16,9 @@ export default async function handler(req: Req, res: Res) {
     // Ingest gets the first two thirds of the budget; labelling uses what is left.
     const results = await runSync(db, mail, getStore(), { deadline: started + BUDGET_MS * 0.66, classify: false });
     const backfillDone = results.every((r) => r.backfillDone);
-    const classified = process.env.ANTHROPIC_API_KEY ? await classifyBacklog(db, mail, 200, started + BUDGET_MS) : 0;
+    const classified = classifierRoute() ? await classifyBacklog(db, mail, 200, started + BUDGET_MS) : 0;
     const unlabelled = await backlogCount(db);
     const stored = results.reduce((a, r) => a + r.stored, 0);
-    return { results, stored, classified, unlabelled, done: backfillDone && (unlabelled === 0 || !process.env.ANTHROPIC_API_KEY) };
+    return { results, stored, classified, unlabelled, done: backfillDone && (unlabelled === 0 || !classifierRoute()) };
   });
 }
