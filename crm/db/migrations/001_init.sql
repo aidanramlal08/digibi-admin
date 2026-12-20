@@ -226,7 +226,7 @@ create table if not exists agent_actions (
 );
 create index if not exists agent_actions_pending_idx on agent_actions (created_at desc) where status = 'pending';
 
-create table if not exists agent_events (
+create table if not exists crm_events (
   id      uuid primary key default gen_random_uuid(),
   agent   text not null,
   ts      timestamptz not null default now(),
@@ -234,7 +234,7 @@ create table if not exists agent_events (
   msg     text not null,
   detail  jsonb
 );
-create index if not exists agent_events_recent_idx on agent_events (ts desc);
+create index if not exists crm_events_recent_idx on crm_events (ts desc);
 
 -- ───────────── Seed: default sales pipeline ─────────────
 insert into pipelines (name) values ('Sales') on conflict (name) do nothing;
@@ -246,3 +246,17 @@ from pipelines p,
   as s(name, position, is_won, is_lost)
 where p.name = 'Sales'
 on conflict (pipeline_id, position) do nothing;
+
+-- ───────────── Lock down the Supabase REST API ─────────────
+-- These tables live in `public`, which Supabase exposes over its REST API. RLS blocks the
+-- anon/authenticated keys entirely; 002 lets only the app's own `crm_app` login through.
+do $$
+declare t text;
+begin
+  foreach t in array array['companies','contacts','contact_emails','pipelines','pipeline_stages','deals','deal_contacts',
+    'tags','contact_tags','mailboxes','mailbox_folders','email_threads','email_messages','email_participants',
+    'email_attachments','activities','agent_actions','crm_events']
+  loop
+    execute format('alter table %I enable row level security', t);
+  end loop;
+end $$;

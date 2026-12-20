@@ -77,7 +77,7 @@ export async function syncMailbox(db: Db, api: HostingerMail, store: BlobStore, 
           if (r.created) { stored++; budget--; if (opts.onMessage) await opts.onMessage(r); } else skipped++;
         } catch (e) {
           failed++;
-          await db.query(`insert into agent_events (agent, level, msg, detail) values ('sync','error',$1,$2)`,
+          await db.query(`insert into crm_events (agent, level, msg, detail) values ('sync','error',$1,$2)`,
             [`Failed ${mailbox.address} ${f.path} uid ${m.uid}`, { error: String(e) }]);
           throw e; // cursor stays before this message, so the next run retries it
         }

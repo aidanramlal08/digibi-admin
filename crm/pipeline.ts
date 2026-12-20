@@ -29,7 +29,7 @@ export async function classifyAndAct(db: Db, mail: HostingerMail | undefined, me
     const c = await classifyStored(db, messageId);
     if (c) await actOnEmail({ db, mail }, messageId, c);
   } catch (e) {
-    await db.query(`insert into agent_events (agent, level, msg, detail) values ('classifier','error',$1,$2)`,
+    await db.query(`insert into crm_events (agent, level, msg, detail) values ('classifier','error',$1,$2)`,
       [`Classification failed for ${messageId}`, { error: String(e) }]);
   }
 }
