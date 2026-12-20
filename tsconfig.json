@@ -10,5 +10,5 @@
     "noEmit": true,
     "types": ["node"]
   },
-  "include": ["crm/**/*.ts", "api/crm/**/*.ts", "scripts/**/*.ts", "test/**/*.ts"]
+  "include": ["crm/**/*.ts", "api/crm.ts", "scripts/**/*.ts", "test/**/*.ts"]
 }

@@ -1,6 +1,6 @@
 // GET /api/crm/contacts?q=       → contact list (most recently in touch first)
 // GET /api/crm/contacts?id=<id>  → one contact with company, deals and a merged timeline
-import { getDb, guarded, isAdmin, q, type Req, type Res } from "./_shared.js";
+import { getDb, guarded, isAdmin, q, type Req, type Res } from "./shared.js";
 
 export default async function handler(req: Req, res: Res) {
   if (!isAdmin(req)) { res.status(401).json({ ok: false, error: "Not signed in." }); return; }

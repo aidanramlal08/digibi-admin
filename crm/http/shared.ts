@@ -1,9 +1,9 @@
 // Shared wiring for the CRM routes. Underscore prefix keeps Vercel from making it a route.
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { isAuthed } from "../_auth.js";
-import { createPgPool, type Db } from "../../crm/db/index.js";
-import { HostingerMail } from "../../crm/mail/hostinger.js";
-import { defaultStore, type BlobStore } from "../../crm/mail/storage.js";
+import { isAuthed } from "../../api/_auth.js";
+import { createPgPool, type Db } from "../db/index.js";
+import { HostingerMail } from "../mail/hostinger.js";
+import { defaultStore, type BlobStore } from "../mail/storage.js";
 
 export type Req = IncomingMessage & { body?: any; query?: Record<string, string | string[]> };
 export type Res = ServerResponse & { status(code: number): Res; json(body: unknown): void };

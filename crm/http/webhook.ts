@@ -3,8 +3,8 @@
 // The payload is only a trigger: we pull from the per-folder UID cursors, so a missed or
 // duplicated delivery is harmless. New mail is stored, classified and acted on in this call.
 import { timingSafeEqual } from "node:crypto";
-import { getDb, getMail, getStore, guarded, type Req, type Res } from "./_shared.js";
-import { runSync } from "../../crm/pipeline.js";
+import { getDb, getMail, getStore, guarded, type Req, type Res } from "./shared.js";
+import { runSync } from "../pipeline.js";
 
 function authorised(req: Req) {
   const secret = process.env.HOSTINGER_WEBHOOK_SECRET || "";

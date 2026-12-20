@@ -13,7 +13,7 @@ crm/
   agents/workers.ts            contact keeper, pipeline mover, 7-day follow-up watcher
   agents/actions.ts            every agent action: policy (auto / approve), audit, undo
   agents/policy.ts             which actions run unattended
-api/crm/*.ts                   webhook, daily sync, follow-ups, approvals, contacts, message
+api/crm.ts + crm/http/          webhook, daily sync, follow-ups, approvals, contacts, message (one function)
 scripts/crm.ts                 CLI: migrate, backfill, classify, followups, webhook, status
 ```
 

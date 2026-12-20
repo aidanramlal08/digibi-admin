@@ -1,7 +1,10 @@
 {
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
-  "rewrites": [{ "source": "/((?!api/).*)", "destination": "/index.html" }],
+  "rewrites": [
+    { "source": "/api/crm/:op", "destination": "/api/crm?op=:op" },
+    { "source": "/((?!api/).*)", "destination": "/index.html" }
+  ],
   "crons": [
     { "path": "/api/brief",               "schedule": "0 6 * * *"  },
     { "path": "/api/agents/orchestrator", "schedule": "0 5 * * *"  },
@@ -13,5 +16,5 @@
     { "path": "/api/crm/sync",            "schedule": "0 4 * * *"  },
     { "path": "/api/crm/followups",       "schedule": "30 5 * * *" }
   ],
-  "functions": { "api/crm/*.ts": { "maxDuration": 60 } }
+  "functions": { "api/crm.ts": { "maxDuration": 60 } }
 }

@@ -1,7 +1,7 @@
 // GET  /api/crm/actions?status=pending|recent  → approvals inbox / agent activity log
 // POST /api/crm/actions { id, action: "approve" | "reject" | "undo" }
-import { getDb, getMail, guarded, isAdmin, q, type Req, type Res } from "./_shared.js";
-import { approve, reject, undo } from "../../crm/agents/actions.js";
+import { getDb, getMail, guarded, isAdmin, q, type Req, type Res } from "./shared.js";
+import { approve, reject, undo } from "../agents/actions.js";
 
 export default async function handler(req: Req, res: Res) {
   if (!isAdmin(req)) { res.status(401).json({ ok: false, error: "Not signed in." }); return; }

@@ -1,5 +1,5 @@
 // GET /api/crm/message?id=<id> → one stored email (text body) with its thread.
-import { getDb, guarded, isAdmin, q, type Req, type Res } from "./_shared.js";
+import { getDb, guarded, isAdmin, q, type Req, type Res } from "./shared.js";
 
 export default async function handler(req: Req, res: Res) {
   if (!isAdmin(req)) { res.status(401).json({ ok: false, error: "Not signed in." }); return; }
