@@ -5,6 +5,13 @@ import { Button } from "./ui.jsx";
 export const NAV_GROUPS = [
   { group: null, items: [{ path: "/overview", label: "Overview" }, { path: "/agents", label: "Agent Console" }, { path: "/assistant", label: "Assistant" }] },
   {
+    group: "CRM",
+    items: [
+      { path: "/crm/contacts", label: "Contacts" },
+      { path: "/crm/approvals", label: "Agent Approvals" },
+    ],
+  },
+  {
     group: "Revenue",
     items: [
       { path: "/payments", label: "Payments" },
